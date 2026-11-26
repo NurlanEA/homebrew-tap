@@ -13,14 +13,16 @@ cask "claudeusage" do
   end
 
   auto_updates true
-  depends_on macos: ">= :sonoma"
+  depends_on macos: :sonoma
 
   app "ClaudeUsageBar.app", target: "ClaudeUsage.app"
 
   # The app is not notarized yet. Without this, macOS blocks the first launch.
-  postflight do
-    system_command "/usr/bin/xattr",
-                   args: ["-dr", "com.apple.quarantine", "#{appdir}/ClaudeUsage.app"]
+  postflight_steps do
+    run "/usr/bin/xattr",
+        args:           ["-dr", "com.apple.quarantine", "{{appdir}}/ClaudeUsage.app"],
+        must_succeed:   false,
+        writable_paths: ["{{appdir}}/ClaudeUsage.app"]
   end
 
   uninstall quit: "com.nurlan.ClaudeUsageBar"
